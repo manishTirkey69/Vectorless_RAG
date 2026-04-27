@@ -15,7 +15,14 @@ DATA_DIR = Path(__file__).parent / "data"
 MAX_NODES_DISPLAY = 5
 console = Console()
 
-model = init_chat_model("gemma3:4b", model_provider="ollama", reasoning=False, n_ctx=16384, seed=42)
+model = init_chat_model(
+    "gemma3:1b-it-qat",
+    base_url="http://10.129.135.230:11434",
+    model_provider="ollama",
+    reasoning=False,
+    n_ctx=16384,
+    seed=42
+)
 
 
 @dataclass
@@ -220,7 +227,7 @@ def retrieve_and_answer(tree: TreeNode, query: str) -> tuple[str, list[str], str
 
     # Step 3: Generate answer from retrieved context
     prompt = ANSWER_PROMPT.format(query=query, context=context[:8000])
-    answer = model.invoke(prompt).context.strip()
+    answer = model.invoke(prompt).content.strip()
 
     return answer, node_ids, thinking
 
@@ -241,7 +248,7 @@ else:
     tree = build_tree(markdown_content)
     console.print(f"Build tree with {tree.node_count()} nodes\n")
 
-    console.print("[bold cyan]Step 2: Generate Node Summaries[/bol cyan]\n")
+    console.print("[bold cyan]Step 2: Generate Node Summaries[/bold cyan]\n")
     summarize_tree(tree)
     save_tree(tree, tree_path)
 
@@ -285,7 +292,7 @@ for query in queries:
         if nid in node_map:
             console.print(f"   [cyan]{nid}[/bold] {node_map[nid].title}")
 
-    console.print(f"\n[bold]Answer:[/bol] {answer}\n")
+    console.print(f"\n[bold]Answer:[/bold] {answer}\n")
     console.print("-"*80 + "\n")
 
 
